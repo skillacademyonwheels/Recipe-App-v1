@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Recipes API DashBoard</h1>
+    <div class="container">
+        <button id="get-recipes">Click to Get Recipes</button>
+    </div>
+    <div class="display-recipes">
+        <h2 id="meal-name"></h2>
+        <img  id="meal-image" src="" alt="" style="width: 300px;">
+        <p id="meal-category"></p><br>
+        <p id="meal-instructions"></p><br> 
+        <ul id="ingredients"></ul>
+        
+        <iframe id="meal-video" width="560" height="315" 
+            title="YouTube video player" frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded',()=>{
+            btnGetRecipes = document.getElementById("get-recipes");
+            mealName = document.getElementById("meal-name");
+            mealCategory = document.getElementById("meal-category");
+            mealInstructions = document.getElementById("meal-instructions");
+            ingredientsList = document.getElementById("ingredients");
+            mealImage = document.getElementById("meal-image");
+            mealVideo = document.getElementById("meal-video");
+
+        
+        btnGetRecipes.addEventListener('click',async()=>{
+            try {
+                const recipedata = await fetchRecipe();
+                displayRecipe(recipedata);
+                
+            } catch (error) {
+                showError();
+            }
+        });
+
+        async function fetchRecipe() {
+
+                const url = `https://www.themealdb.com/api/json/v1/1/random.php`;
+                const response = await fetch(url);
+                console.log(typeof response);
+                console.log("RESPONSE", response);
+
+                if (!response.ok) {
+                    throw new Error(" City Not found");
+                }
+                const data = await response.json();
+                return data;
+            }
+
+            function displayRecipe(data){
+                console.log(data);
+                const objData = data.meals?.[0];
+                mealName.textContent = objData.strMeal;
+                mealCategory.textContent = objData.strCategory;
+                mealCategory.style.color = "red";
+                mealInstructions.textContent = objData.strInstructions;
+                mealImage.src = objData.strMealThumb;
+                
+
+                 const videoId = objData.strYoutube.split("v=")[1].trim();
+                const embedUrl = `https://www.youtube.com/embed/${videoId}`;
+
+                mealVideo.src = embedUrl;
+                
+            }
+
+        });
+    </script>
+
+</body>
+</html>

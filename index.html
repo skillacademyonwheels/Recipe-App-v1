@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body{
+            background-color: black;
+            color: aliceblue;
+        }
+        .container{
+            height: 500px;
+            display: flex;
+            justify-content: space-around;
+            align-items:center;
+        }
+
+        .btn-get-Weather{
+            width: 200px;
+            height: 40px;
+            margin-left: 150px;
+            border-radius: 5%;
+        }
+
+        #weather-info {
+            width: 500px;
+            height: 400px;
+            margin: auto;
+            border: 2px solid yellowgreen;
+        }
+
+        .hidden{
+            display: none;
+        }
+        
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Weather API</h1>
+    <div class="container">
+        <form id="myform">
+            <label for="">Latitude</label>
+            <input type="text" id="lat-input" placeholder="Enter Latitude" value="">  
+            <label for="Lon">Longitude</label>
+            <input type="text" id="long-input" placeholder="Enter Longitude" value=""> <br><br>
+            <button class="btn-get-Weather"  type="submit">Click to Get Weather</button>
+        </form>     
+    </div>
+
+<div id="weather-info" class="hidden">
+    <h2>Weather Information Report</h2>
+    <h2 id="city-name"></h2>
+    <p id="temperature"></p>
+    <p id="description"></p>
+</div>
+<p id="error-message" class="hidden">City not found. Please try again.</p>
+</div>
+    <script>
+        document.addEventListener(',()=>{
+            // 1. Access DOM Elements 
+            const latInput = document.getElementById("lat-input");
+            const longInput = document.getElementById("long-input");
+            const btngetweather = document.getElementById("btn-get-Weather");
+            const weatherInfo = document.getElementById("weather-info");
+            const description = document.getElementById("description");
+            const errorMessage = document.getElementById("error-message");
+
+            // 2. Add Event Listener upon Click Button
+            btngetweather.addEventListener('click',async()=>{
+
+               let lat = parseFloat(latInput.value().trim());
+               let long = parseFloat(longInput.value().trim());
+               console.log(lat,long)
+               
+
+                if(!latInput  || !longInput) return;
+
+                try {
+
+                    const getWeatherData =  await fetchWeather(lat,long);
+                    displayWeather(getWeatherData);
+                    
+                } catch (error) {
+                    showError();
+                }
+
+            });
+            // 3. Function for Weather API Access
+
+            async function fetchWeather(lat,lon){
+
+                const url = `https://api.openweathermap.org/data/3.0/onecall?lat={lat}&lon={lon}&exclude={part}&appid={API_KEY}`;
+                const response = await fetch(url);
+                console.log(typeof response);
+                console.log("RESPONSE", response);
+
+                if (!response.ok) {
+                    throw new Error(" City Not found");
+                }
+                const data = await response.json();
+                return data;
+            }
+
+            // 4. Function to Display the Received Data
+            function displayWeather(data){
+
+                 console.log(data);
+                const { name, main, weather } = data;
+                cityNameDisplay.textContent = name;
+                temperatureDisplay.textContent = `Temperature : ${main.temp}`;
+                descriptionDisplay.textContent = `Weather : ${weather[0].description}`;
+
+                errorMessage.classList.add("hidden");
+                weatherInfo.classList.remove("hidden");
+
+            }
+
+            // 5. Handling the Show Error Function to display error
+            function showError(){
+                errorMessage.classList.remove("hidden");
+                weatherInfo.classList.add("hidden");
+
+            }
+
+        });
+    </script>
+</body>
+</html>
